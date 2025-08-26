@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UUID Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', 'Monaco', monospace;
+            background: linear-gradient(45deg, #ff006e, #8338ec, #3a86ff, #06ffa5);
+            background-size: 400% 400%;
+            animation: retroWave 8s ease-in-out infinite;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 20px 60px 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(255, 0, 110, 0.03) 2px,
+                    rgba(255, 0, 110, 0.03) 4px
+                ),
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(131, 56, 236, 0.03) 2px,
+                    rgba(131, 56, 236, 0.03) 4px
+                );
+            pointer-events: none;
+        }
+
+        @keyframes retroWave {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .container {
+            background: rgba(0, 0, 0, 0.85);
+            border: 2px solid #ff006e;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 
+                0 0 30px rgba(255, 0, 110, 0.5),
+                inset 0 0 30px rgba(255, 0, 110, 0.1);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            backdrop-filter: blur(10px);
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #ff006e, #8338ec, #3a86ff, #06ffa5);
+            border-radius: 15px;
+            z-index: -1;
+            animation: borderGlow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes borderGlow {
+            0% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        h1 {
+            color: #06ffa5;
+            margin-bottom: 30px;
+            font-size: 2.8em;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 
+                0 0 10px #06ffa5,
+                0 0 20px #06ffa5,
+                0 0 30px #06ffa5;
+            animation: textGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes textGlow {
+            0% { text-shadow: 0 0 10px #06ffa5, 0 0 20px #06ffa5, 0 0 30px #06ffa5; }
+            100% { text-shadow: 0 0 20px #06ffa5, 0 0 30px #06ffa5, 0 0 40px #06ffa5; }
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ff006e;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 0 5px #ff006e;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #8338ec;
+            border-radius: 5px;
+            font-size: 16px;
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.7);
+            color: #06ffa5;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(131, 56, 236, 0.3);
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #06ffa5;
+            box-shadow: 
+                0 0 10px rgba(6, 255, 165, 0.5),
+                inset 0 0 10px rgba(6, 255, 165, 0.1);
+            color: #ffffff;
+        }
+
+        .generate-btn {
+            background: linear-gradient(45deg, #ff006e, #8338ec);
+            color: #ffffff;
+            border: 2px solid #ff006e;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 25px;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+            box-shadow: 
+                0 5px 15px rgba(255, 0, 110, 0.4),
+                0 0 20px rgba(255, 0, 110, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .generate-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 
+                0 10px 25px rgba(255, 0, 110, 0.6),
+                0 0 30px rgba(255, 0, 110, 0.4);
+            background: linear-gradient(45deg, #8338ec, #3a86ff);
+        }
+
+        .generate-btn:hover::before {
+            left: 100%;
+        }
+
+        .generate-btn:active {
+            transform: translateY(-1px) scale(1.02);
+        }
+
+        .result-container {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid #3a86ff;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            position: relative;
+            box-shadow: 
+                0 0 20px rgba(58, 134, 255, 0.3),
+                inset 0 0 20px rgba(58, 134, 255, 0.1);
+        }
+
+        .result {
+            font-family: 'Courier New', monospace;
+            font-size: 18px;
+            color: #06ffa5;
+            word-break: break-all;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #06ffa5;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px #06ffa5;
+            box-shadow: 0 0 15px rgba(6, 255, 165, 0.2);
+            animation: resultGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes resultGlow {
+            0% { box-shadow: 0 0 15px rgba(6, 255, 165, 0.2); }
+            100% { box-shadow: 0 0 25px rgba(6, 255, 165, 0.4); }
+        }
+
+        .copy-btn {
+            background: linear-gradient(45deg, #3a86ff, #06ffa5);
+            color: #000000;
+            border: 2px solid #06ffa5;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(6, 255, 165, 0.3);
+        }
+
+        .copy-btn:hover {
+            background: linear-gradient(45deg, #06ffa5, #3a86ff);
+            color: #ffffff;
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(6, 255, 165, 0.5);
+        }
+
+        .copy-btn.copied {
+            background: linear-gradient(45deg, #ff006e, #8338ec);
+            color: #ffffff;
+            border-color: #ff006e;
+        }
+
+        .version-info {
+            text-align: left;
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(131, 56, 236, 0.2);
+            border: 1px solid #8338ec;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #ffffff;
+            font-family: 'Courier New', monospace;
+            box-shadow: 0 0 10px rgba(131, 56, 236, 0.2);
+        }
+
+        .version-info strong {
+            color: #ff006e;
+            text-shadow: 0 0 5px #ff006e;
+        }
+
+        .footer {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            color: #000000;
+            font-size: 12px;
+            z-index: 1000;
+        }
+
+        .footer .disclaimer {
+            color: #000000;
+            font-size: 10px;
+            margin-top: 2px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>UUID Generator</h1>
+        
+        <div class="form-group">
+            <label for="uuidVersion">Select UUID Version:</label>
+            <select id="uuidVersion" onchange="updateVersionInfo()">
+                <option value="1">Version 1 (Timestamp + MAC)</option>
+                <option value="3">Version 3 (MD5 Hash)</option>
+                <option value="4">Version 4 (Random)</option>
+                <option value="5">Version 5 (SHA-1 Hash)</option>
+                <option value="7">Version 7 (Unix Timestamp + Random)</option>
+            </select>
+        </div>
+
+        <div class="form-group hidden" id="namespaceGroup">
+            <label for="namespace">Select Namespace:</label>
+            <select id="namespace">
+                <option value="6ba7b810-9dad-11d1-80b4-00c04fd430c8">DNS (6ba7b810...)</option>
+                <option value="6ba7b811-9dad-11d1-80b4-00c04fd430c8">URL (6ba7b811...)</option>
+                <option value="6ba7b812-9dad-11d1-80b4-00c04fd430c8">OID (6ba7b812...)</option>
+                <option value="6ba7b814-9dad-11d1-80b4-00c04fd430c8">X.500 (6ba7b814...)</option>
+                <option value="custom">Custom UUID...</option>
+            </select>
+        </div>
+
+        <div class="form-group hidden" id="customNamespaceGroup">
+            <label for="customNamespace">Custom Namespace UUID:</label>
+            <input type="text" id="customNamespace" placeholder="Enter a valid UUID" />
+        </div>
+
+        <div class="form-group hidden" id="nameGroup">
+            <label for="nameInput">Name/Identifier:</label>
+            <input type="text" id="nameInput" placeholder="Enter name or identifier" />
+        </div>
+
+        <div class="version-info" id="versionInfo">
+            <strong>Version 4:</strong> Randomly generated UUID. Most commonly used for general purposes.
+        </div>
+
+        <button class="generate-btn" onclick="generateUUID()">Generate UUID</button>
+
+        <div class="result-container hidden" id="resultContainer">
+            <div class="result" id="uuidResult"></div>
+            <button class="copy-btn" id="copyBtn" onclick="copyToClipboard()">Copy to Clipboard</button>
+        </div>
+    </div>
+
+    <div class="footer">
+        made by AI without love
+        <div class="disclaimer">(code has not been peer reviewed by human, use at your own risk)</div>
+    </div>
+
+    <script>
+        // UUID v7 generator (Unix timestamp + random)
+        function generateUUIDv7() {
+            // Get current Unix timestamp in milliseconds
+            const timestamp = Date.now();
+            
+            // Convert to 48-bit timestamp (first 6 bytes)
+            const timestampHex = timestamp.toString(16).padStart(12, '0');
+            
+            // Generate 12 bits of random data for version and variant
+            const randomA = Math.floor(Math.random() * 0xFFF);
+            
+            // Generate 62 bits of random data for the rest
+            const randomB = Math.floor(Math.random() * 0x3FFF);
+            const randomC = Math.floor(Math.random() * 0xFFFFFFFFFFFF);
+            
+            // Format as UUID v7
+            const part1 = timestampHex.substr(0, 8);
+            const part2 = timestampHex.substr(8, 4);
+            const part3 = `7${randomA.toString(16).padStart(3, '0')}`;
+            const part4 = (0x8000 | randomB).toString(16);
+            const part5 = randomC.toString(16).padStart(12, '0');
+            
+            return `${part1}-${part2}-${part3}-${part4}-${part5}`;
+        }
+
+        // Simple UUID v4 generator
+        function generateUUIDv4() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = Math.random() * 16 | 0;
+                const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+        // Simple UUID v1 generator (simplified - uses random MAC)
+        function generateUUIDv1() {
+            const timestamp = Date.now();
+            const timeHex = timestamp.toString(16).padStart(12, '0');
+            const clockSeq = Math.floor(Math.random() * 0x3FFF);
+            const node = Math.floor(Math.random() * 0xFFFFFFFFFFFF).toString(16).padStart(12, '0');
+            
+            return `${timeHex.substr(-8)}-${timeHex.substr(-12, 4)}-1${timeHex.substr(-15, 3)}-${(0x8000 | clockSeq).toString(16)}-${node}`;
+        }
+
+        // Proper MD5 implementation for UUID v3
+        function md5(bytes) {
+            function rotateLeft(value, amount) {
+                return (value << amount) | (value >>> (32 - amount));
+            }
+            
+            function addUnsigned(x, y) {
+                return ((x & 0x7FFFFFFF) + (y & 0x7FFFFFFF)) ^ (x & 0x80000000) ^ (y & 0x80000000);
+            }
+            
+            function f(x, y, z) { return (x & y) | ((~x) & z); }
+            function g(x, y, z) { return (x & z) | (y & (~z)); }
+            function h(x, y, z) { return x ^ y ^ z; }
+            function ii(x, y, z) { return y ^ (x | (~z)); }
+            
+            const msgLen = bytes.length * 8;
+            const paddedLen = Math.ceil((msgLen + 65) / 512) * 64;
+            const paddedMsg = new Uint8Array(paddedLen);
+            paddedMsg.set(bytes);
+            paddedMsg[bytes.length] = 0x80;
+            
+            // Set length at end in little-endian
+            const view = new DataView(paddedMsg.buffer);
+            view.setUint32(paddedMsg.length - 8, msgLen, true);
+            view.setUint32(paddedMsg.length - 4, 0, true);
+            
+            let h0 = 0x67452301, h1 = 0xEFCDAB89, h2 = 0x98BADCFE, h3 = 0x10325476;
+            
+            const s = [7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
+                      5,  9, 14, 20, 5,  9, 14, 20, 5,  9, 14, 20, 5,  9, 14, 20,
+                      4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
+                      6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21];
+            
+            const K = [0xd76aa478, 0xe8c7b756, 0x242070db, 0xc1bdceee,
+                      0xf57c0faf, 0x4787c62a, 0xa8304613, 0xfd469501,
+                      0x698098d8, 0x8b44f7af, 0xffff5bb1, 0x895cd7be,
+                      0x6b901122, 0xfd987193, 0xa679438e, 0x49b40821,
+                      0xf61e2562, 0xc040b340, 0x265e5a51, 0xe9b6c7aa,
+                      0xd62f105d, 0x02441453, 0xd8a1e681, 0xe7d3fbc8,
+                      0x21e1cde6, 0xc33707d6, 0xf4d50d87, 0x455a14ed,
+                      0xa9e3e905, 0xfcefa3f8, 0x676f02d9, 0x8d2a4c8a,
+                      0xfffa3942, 0x8771f681, 0x6d9d6122, 0xfde5380c,
+                      0xa4beea44, 0x4bdecfa9, 0xf6bb4b60, 0xbebfbc70,
+                      0x289b7ec6, 0xeaa127fa, 0xd4ef3085, 0x04881d05,
+                      0xd9d4d039, 0xe6db99e5, 0x1fa27cf8, 0xc4ac5665,
+                      0xf4292244, 0x432aff97, 0xab9423a7, 0xfc93a039,
+                      0x655b59c3, 0x8f0ccc92, 0xffeff47d, 0x85845dd1,
+                      0x6fa87e4f, 0xfe2ce6e0, 0xa3014314, 0x4e0811a1,
+                      0xf7537e82, 0xbd3af235, 0x2ad7d2bb, 0xeb86d391];
+            
+            for (let chunk = 0; chunk < paddedMsg.length; chunk += 64) {
+                const w = new Uint32Array(paddedMsg.buffer, chunk, 16);
+                let a = h0, b = h1, c = h2, d = h3;
+                
+                for (let i = 0; i < 64; i++) {
+                    let fn, gIndex;
+                    if (i < 16) {
+                        fn = f(b, c, d);
+                        gIndex = i;
+                    } else if (i < 32) {
+                        fn = g(b, c, d);
+                        gIndex = (5 * i + 1) % 16;
+                    } else if (i < 48) {
+                        fn = h(b, c, d);
+                        gIndex = (3 * i + 5) % 16;
+                    } else {
+                        fn = ii(b, c, d);
+                        gIndex = (7 * i) % 16;
+                    }
+                    
+                    const temp = addUnsigned(addUnsigned(a, fn), addUnsigned(K[i], w[gIndex]));
+                    a = d;
+                    d = c;
+                    c = b;
+                    b = addUnsigned(b, rotateLeft(temp, s[i]));
+                }
+                
+                h0 = addUnsigned(h0, a);
+                h1 = addUnsigned(h1, b);
+                h2 = addUnsigned(h2, c);
+                h3 = addUnsigned(h3, d);
+            }
+            
+            const result = new Uint8Array(16);
+            const resultView = new DataView(result.buffer);
+            resultView.setUint32(0, h0, true);
+            resultView.setUint32(4, h1, true);
+            resultView.setUint32(8, h2, true);
+            resultView.setUint32(12, h3, true);
+            
+            return Array.from(result).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+        
+        // Proper SHA-1 implementation for UUID v5
+        function sha1(bytes) {
+            function rotateLeft(n, s) { return (n << s) | (n >>> (32 - s)); }
+            
+            const msgLen = bytes.length * 8;
+            const paddedLen = Math.ceil((msgLen + 65) / 512) * 64;
+            const paddedMsg = new Uint8Array(paddedLen);
+            paddedMsg.set(bytes);
+            paddedMsg[bytes.length] = 0x80;
+            
+            // Set length at end in big-endian
+            const view = new DataView(paddedMsg.buffer);
+            view.setUint32(paddedMsg.length - 4, msgLen, false);
+            
+            let h0 = 0x67452301, h1 = 0xEFCDAB89, h2 = 0x98BADCFE, h3 = 0x10325476, h4 = 0xC3D2E1F0;
+            
+            for (let chunk = 0; chunk < paddedMsg.length; chunk += 64) {
+                const w = new Array(80);
+                
+                // Copy chunk into first 16 words w[0..15] of the message schedule array
+                for (let i = 0; i < 16; i++) {
+                    w[i] = new DataView(paddedMsg.buffer, chunk + i * 4, 4).getUint32(0, false);
+                }
+                
+                // Extend the first 16 words into the remaining 64 words w[16..79]
+                for (let i = 16; i < 80; i++) {
+                    w[i] = rotateLeft(w[i-3] ^ w[i-8] ^ w[i-14] ^ w[i-16], 1);
+                }
+                
+                let a = h0, b = h1, c = h2, d = h3, e = h4;
+                
+                for (let i = 0; i < 80; i++) {
+                    let f, k;
+                    if (i < 20) {
+                        f = (b & c) | ((~b) & d);
+                        k = 0x5A827999;
+                    } else if (i < 40) {
+                        f = b ^ c ^ d;
+                        k = 0x6ED9EBA1;
+                    } else if (i < 60) {
+                        f = (b & c) | (b & d) | (c & d);
+                        k = 0x8F1BBCDC;
+                    } else {
+                        f = b ^ c ^ d;
+                        k = 0xCA62C1D6;
+                    }
+                    
+                    const temp = ((rotateLeft(a, 5) + f + e + k + w[i]) & 0xFFFFFFFF) >>> 0;
+                    e = d;
+                    d = c;
+                    c = rotateLeft(b, 30);
+                    b = a;
+                    a = temp;
+                }
+                
+                h0 = ((h0 + a) & 0xFFFFFFFF) >>> 0;
+                h1 = ((h1 + b) & 0xFFFFFFFF) >>> 0;
+                h2 = ((h2 + c) & 0xFFFFFFFF) >>> 0;
+                h3 = ((h3 + d) & 0xFFFFFFFF) >>> 0;
+                h4 = ((h4 + e) & 0xFFFFFFFF) >>> 0;
+            }
+            
+            const result = new Uint8Array(20);
+            const resultView = new DataView(result.buffer);
+            resultView.setUint32(0, h0, false);
+            resultView.setUint32(4, h1, false);
+            resultView.setUint32(8, h2, false);
+            resultView.setUint32(12, h3, false);
+            resultView.setUint32(16, h4, false);
+            
+            return Array.from(result.slice(0, 16)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        // Simple hash function for demo purposes (MD5-like for v3, SHA1-like for v5)
+        async function hashString(str, algorithm = 'MD5') {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(str);
+            
+            // Use built-in crypto API if available
+            if (crypto && crypto.subtle) {
+                try {
+                    const hashAlgorithm = algorithm === 'SHA1' ? 'SHA-1' : 'MD5';
+                    // Fallback to simple hash since MD5 isn't available in crypto.subtle
+                    return simpleHashFallback(str);
+                } catch (e) {
+                    return simpleHashFallback(str);
+                }
+            }
+            
+            return simpleHashFallback(str);
+        }
+        
+        function simpleHashFallback(str) {
+            let hash = 0;
+            if (str.length === 0) return hash.toString(16).padStart(32, '0');
+            
+            for (let i = 0; i < str.length; i++) {
+                const char = str.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash; // Convert to 32-bit integer
+            }
+            
+            // Extend to 128 bits (32 hex chars) for UUID
+            const hashStr = Math.abs(hash).toString(16);
+            const extendedHash = (hashStr + str.split('').map(c => c.charCodeAt(0).toString(16)).join('')).padStart(32, '0').substr(0, 32);
+            return extendedHash;
+        }
+
+        function generateUUIDv3() {
+            const namespace = getSelectedNamespace();
+            const name = document.getElementById('nameInput').value || 'example';
+            
+            // Convert namespace UUID to bytes and concatenate with name
+            const namespaceBytes = uuidToBytes(namespace);
+            const nameBytes = new TextEncoder().encode(name);
+            const combined = new Uint8Array(namespaceBytes.length + nameBytes.length);
+            combined.set(namespaceBytes);
+            combined.set(nameBytes, namespaceBytes.length);
+            
+            // Hash using MD5
+            const hash = md5(combined);
+            
+            // Format as UUID v3
+            return formatHashAsUUID(hash, '3');
+        }
+
+        function generateUUIDv5() {
+            const namespace = getSelectedNamespace();
+            const name = document.getElementById('nameInput').value || 'example';
+            
+            // Convert namespace UUID to bytes and concatenate with name
+            const namespaceBytes = uuidToBytes(namespace);
+            const nameBytes = new TextEncoder().encode(name);
+            const combined = new Uint8Array(namespaceBytes.length + nameBytes.length);
+            combined.set(namespaceBytes);
+            combined.set(nameBytes, namespaceBytes.length);
+            
+            // Hash using SHA-1
+            const hash = sha1(combined);
+            
+            // Format as UUID v5
+            return formatHashAsUUID(hash, '5');
+        }
+
+        function uuidToBytes(uuid) {
+            const hex = uuid.replace(/-/g, '');
+            const bytes = new Uint8Array(16);
+            for (let i = 0; i < 32; i += 2) {
+                bytes[i / 2] = parseInt(hex.substr(i, 2), 16);
+            }
+            return bytes;
+        }
+
+        function getSelectedNamespace() {
+            const namespaceSelect = document.getElementById('namespace');
+            if (namespaceSelect.value === 'custom') {
+                return document.getElementById('customNamespace').value || '6ba7b810-9dad-11d1-80b4-00c04fd430c8';
+            }
+            return namespaceSelect.value;
+        }
+
+        function formatHashAsUUID(hash, version) {
+            // Ensure hash is 32 characters
+            hash = hash.padStart(32, '0').substr(0, 32);
+            
+            const part1 = hash.substr(0, 8);
+            const part2 = hash.substr(8, 4);
+            const part3 = version + hash.substr(13, 3);
+            // Set variant bits (10xx xxxx xxxx xxxx)
+            const part4Hex = parseInt(hash.substr(16, 4), 16);
+            const part4 = (0x8000 | (part4Hex & 0x3FFF)).toString(16);
+            const part5 = hash.substr(20, 12);
+            
+            return `${part1}-${part2}-${part3}-${part4}-${part5}`;
+        }
+
+        // Simple hash function for demo purposes
+        function simpleHash(str, version) {
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) {
+                const char = str.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash;
+            }
+            
+            const hex = Math.abs(hash).toString(16).padStart(8, '0');
+            const randomPart = Math.random().toString(16).substr(2, 24);
+            const fullHex = (hex + randomPart).substr(0, 32);
+            
+            return `${fullHex.substr(0, 8)}-${fullHex.substr(8, 4)}-${version}${fullHex.substr(13, 3)}-${(0x8000 | parseInt(fullHex.substr(16, 4), 16)).toString(16)}-${fullHex.substr(20, 12)}`;
+        }
+
+        function simpleHash(str, version) {
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) {
+                const char = str.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash;
+            }
+            
+            const hex = Math.abs(hash).toString(16).padStart(8, '0');
+            const randomPart = Math.random().toString(16).substr(2, 24);
+            const fullHex = (hex + randomPart).substr(0, 32);
+            
+            return `${fullHex.substr(0, 8)}-${fullHex.substr(8, 4)}-${version}${fullHex.substr(13, 3)}-${(0x8000 | parseInt(fullHex.substr(16, 4), 16)).toString(16)}-${fullHex.substr(20, 12)}`;
+        }
+
+        function generateUUID() {
+            const version = document.getElementById('uuidVersion').value;
+            let uuid;
+
+            switch(version) {
+                case '1':
+                    uuid = generateUUIDv1();
+                    break;
+                case '3':
+                    uuid = generateUUIDv3();
+                    break;
+                case '4':
+                    uuid = generateUUIDv4();
+                    break;
+                case '5':
+                    uuid = generateUUIDv5();
+                    break;
+                case '7':
+                    uuid = generateUUIDv7();
+                    break;
+                default:
+                    uuid = generateUUIDv4();
+            }
+
+            document.getElementById('uuidResult').textContent = uuid;
+            document.getElementById('resultContainer').classList.remove('hidden');
+            
+            // Reset copy button
+            const copyBtn = document.getElementById('copyBtn');
+            copyBtn.textContent = 'Copy to Clipboard';
+            copyBtn.classList.remove('copied');
+        }
+
+        function copyToClipboard() {
+            const uuidText = document.getElementById('uuidResult').textContent;
+            navigator.clipboard.writeText(uuidText).then(() => {
+                const copyBtn = document.getElementById('copyBtn');
+                copyBtn.textContent = 'Copied!';
+                copyBtn.classList.add('copied');
+                
+                setTimeout(() => {
+                    copyBtn.textContent = 'Copy to Clipboard';
+                    copyBtn.classList.remove('copied');
+                }, 2000);
+            }).catch(() => {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = uuidText;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                
+                const copyBtn = document.getElementById('copyBtn');
+                copyBtn.textContent = 'Copied!';
+                copyBtn.classList.add('copied');
+            });
+        }
+
+        function updateVersionInfo() {
+            const version = document.getElementById('uuidVersion').value;
+            const infoElement = document.getElementById('versionInfo');
+            const namespaceGroup = document.getElementById('namespaceGroup');
+            const nameGroup = document.getElementById('nameGroup');
+            const customNamespaceGroup = document.getElementById('customNamespaceGroup');
+            
+            // Hide all conditional fields first
+            namespaceGroup.classList.add('hidden');
+            nameGroup.classList.add('hidden');
+            customNamespaceGroup.classList.add('hidden');
+            
+            // Show namespace and name fields for v3 and v5
+            if (version === '3' || version === '5') {
+                namespaceGroup.classList.remove('hidden');
+                nameGroup.classList.remove('hidden');
+                updateNamespaceVisibility();
+            }
+            
+            const descriptions = {
+                '1': '<strong>Version 1:</strong> Generated using timestamp and MAC address. Contains time information but may have privacy concerns.',
+                '3': '<strong>Version 3:</strong> Generated using MD5 hash of namespace and name. Deterministic - same input produces same UUID. Select a namespace and enter a name.',
+                '4': '<strong>Version 4:</strong> Randomly generated UUID. Most commonly used for general purposes.',
+                '5': '<strong>Version 5:</strong> Generated using SHA-1 hash of namespace and name. Similar to v3 but uses SHA-1. Select a namespace and enter a name.',
+                '7': '<strong>Version 7:</strong> Unix timestamp + random data. Time-ordered, sortable, and monotonic. Great for database keys.'
+            };
+            
+            infoElement.innerHTML = descriptions[version];
+        }
+
+        function updateNamespaceVisibility() {
+            const namespaceSelect = document.getElementById('namespace');
+            const customNamespaceGroup = document.getElementById('customNamespaceGroup');
+            
+            if (namespaceSelect.value === 'custom') {
+                customNamespaceGroup.classList.remove('hidden');
+            } else {
+                customNamespaceGroup.classList.add('hidden');
+            }
+        }
+
+        // Add event listener for namespace changes
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('namespace').addEventListener('change', updateNamespaceVisibility);
+        });
+
+        // Generate an initial UUID
+        generateUUID();
+    </script>
+</body>
+</html>
